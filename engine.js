@@ -66,7 +66,7 @@ function breathe(t) {
 const THING = 'caption|post|tweet|thread|script|reel|video|e-?mail|essay|article|blog|speech|story|newsletter|report|poem|toast|piece|bio|carousel|short';
 function topic(t, kind) {
   if (['social', 'script', 'write'].includes(kind.id)) {
-    const m = new RegExp(`^(?:\\S+\\s+){0,8}?(?:${THING})s?\\s+(?:(?:idea|post|video|script|caption)s?\\s+)?(?:for (?:a|an|my) [\\w -]{0,20}(?:reel|video|short)\\s+)?(?:about|on|for|saying)\\s+(.{6,})$`, 'i').exec(t);
+    const m = new RegExp(`^(?:\\S+\\s+){0,8}?(?:${THING})s?\\s+(?:(?:idea|post|video|script|caption)s?\\s+)?(?:for (?:a|an|my) [\\w -]{0,20}(?:reel|video|short)\\s+)?(?:about|on|${kind.id === 'write' ? '' : 'for|'}saying)\\s+(.{6,})$`, 'i').exec(t);
     if (m) return cap(m[1]);
   }
   const m = /^(?:make|build|create|write|draft|design|give|get|code|develop)\s+(?:me\s+|us\s+)?((?:an?|the|some|my)\s+.{6,})$/i.exec(t);
@@ -166,7 +166,7 @@ export function improve({ raw, kind: kindId, answers = {}, refine = {}, example 
   if (kind.context) lines.context.push(kind.context);
   lines.format.push(...run(kind.format, clean, f).filter(Boolean));
   if (lines.format.some((l) => /^(Length|It has to fit)/.test(l))) lines.format = lines.format.filter((l) => !/^Under \d+ words/.test(l));
-  else if (found.length && !kind.paragraph) lines.format = [`Length: ${found.length}.`, ...lines.format.filter((l) => !/^(Under|Short enough)/.test(l))];
+  else if (found.length && ['email', 'social', 'write', 'script', 'summary'].includes(base.id)) lines.format = [`Length: ${found.length}.`, ...lines.format.filter((l) => !/^(Under|Short enough)/.test(l))];
   lines.rules.push(...run(kind.rules, clean, f));
   if (kind.check) lines.check.push(kind.check);
 
