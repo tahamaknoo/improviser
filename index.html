@@ -19,10 +19,10 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/shantell-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <!-- Bump every v= when you publish a change, so nobody gets new and old files mixed together. -->
-<script type="importmap">{ "imports": { "./engine.js": "./engine.js?v=4", "./kinds.js": "./kinds.js?v=4", "./variants.js": "./variants.js?v=4", "./reader.js": "./reader.js?v=4", "./weights.js": "./weights.js?v=4", "./types.js": "./types.js?v=4", "./examples.js": "./examples.js?v=4", "./card.js": "./card.js?v=4" } }</script>
-<script type="module" src="app.js?v=4"></script>
+<script type="importmap">{ "imports": { "./engine.js": "./engine.js?v=5", "./kinds.js": "./kinds.js?v=5", "./variants.js": "./variants.js?v=5", "./reader.js": "./reader.js?v=5", "./weights.js": "./weights.js?v=5", "./types.js": "./types.js?v=5", "./examples.js": "./examples.js?v=5", "./card.js": "./card.js?v=5" } }</script>
+<script type="module" src="app.js?v=5"></script>
 </head>
 <body>
 <a class="skip" href="#say">Skip to the tool</a>
@@ -162,7 +162,7 @@
   <div class="wrap">
     <h2>Good to know</h2>
     <details><summary>Is it really free?</summary><p>Yes. No account, no trial, no limit. It runs on your own device, so it costs nothing to keep online.</p></details>
-    <details><summary>Can anyone see what I type?</summary><p>No. Your words stay in your browser and never get sent to us. Close the tab and they're gone. They only leave when you choose: if you open your prompt in an AI app, that app gets it, and if you use Speak, your browser may send the sound to its own speech service.</p></details>
+    <details><summary>Can anyone see what I type?</summary><p>No. Your words stay in your browser and never get sent to us. Close the tab and they're gone. They only leave when you choose: if you open your prompt in an AI app, that app gets it, and if you use Speak, your browser may send the sound to its own speech service. We do count visits, using Cloudflare Web Analytics with no cookies. It sees that someone opened the page and which site they came from, and nothing you type.</p></details>
     <details><summary>Is there an AI writing these?</summary><p>No chatbot is involved. A tiny reader, trained on about 1,900 example requests, works out what kind of thing you need. Then a set of written rules builds the prompt. It all happens on your device, so it's instant. On some computers Chrome has a small AI built in, and you'll find a button under More choices to tidy your words with it.</p></details>
     <details><summary>Which AI do the prompts work in?</summary><p>All of them. They're plain words with no tricks, so they work in ChatGPT, Claude, Gemini, Grok, Copilot and whatever comes next.</p></details>
     <details><summary>Can I change it or build on it?</summary><p>Please do. The code is open under the MIT licence. Every kind of request is a short block of plain words in <a href="https://github.com/tahamaknoo/improviser/blob/main/kinds.js">kinds.js</a> and <a href="https://github.com/tahamaknoo/improviser/blob/main/variants.js">variants.js</a>, so the prompts are easy to improve.</p></details>
@@ -190,5 +190,7 @@
 
 <div id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="undo" hidden>Undo</button></div>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
+<!-- Counts visits, without cookies. It never sees what people type. Delete this line if you host your own copy. -->
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "21311bac1c3f4106a7d65c0a1520c2ea"}'></script>
 </body>
 </html>

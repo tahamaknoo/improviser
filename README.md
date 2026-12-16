@@ -6,7 +6,7 @@ Say what you want in your own words, typos and all. Improviser turns it into a p
 
 ### [Use it here](https://tahamaknoo.github.io/improviser/)
 
-Free. No sign-up, no API key, and nothing you type gets sent to a server.
+Free. No sign-up, no API key, and nothing you type gets sent to a server. The live site counts visits with Cloudflare Web Analytics, without cookies.
 
 ![Typing a messy request and watching it turn into a clean prompt](docs/demo.gif)
 
