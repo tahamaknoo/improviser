@@ -63,6 +63,14 @@ const tidied = {
 };
 for (const [a, b] of Object.entries(tidied)) assert.equal(tidy(a), b);
 
+// Words that already exist get edited. New ones get written.
+for (const raw of ['rewrite my post about', 'fix this post i wrote for linkedin about hiring its too long', 'post i want to rewrite about remote work', 'make my linkedin post shorter and less salesy', 'proofread my essay on climate change', 'rewrite this', 'improve this paragraph']) {
+  const { text } = improveText({ raw });
+  assert.ok(/^(Rewrite|Proofread) my /.test(text) && /I'll paste my /.test(text), `${raw}\n${text}`);
+}
+for (const raw of ['write a blog post about how to polish the floor', 'write a post about how ai will rewrite the rules of business', 'story about a man who has to rewrite a letter', 'linkedin post about fixing my bad habits']) assert.ok(!/I'll paste my /.test(improveText({ raw }).text), raw);
+assert.ok(/undo it/.test(improveText({ raw: 'migrate our postgres 12 to 16 with zero downtime' }).text));
+
 for (const k of KINDS) for (const refine of [{}, { short: true }, { more: true, simple: true, options: true, ask: true }]) for (const pick of [-1, 0, 1, 2, 3]) {
   const answers = pick < 0 ? {} : Object.fromEntries(k.asks.map((a) => [a.id, a.chips[pick] || a.chips[0]]));
   const { text, after, before, parts } = improveText({ raw: 'something i need help with for my shop', kind: k.id, answers, refine });
