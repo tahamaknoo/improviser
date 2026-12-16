@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Improviser: type it messy, get a great prompt</title>
+<meta name="description" content="Say what you want in your own words. Improviser turns it into a prompt that works in ChatGPT, Claude, Gemini or any AI, and shows you why. Free, no sign-up.">
+<meta name="theme-color" content="#2337c6">
+<link rel="canonical" href="https://tahamaknoo.github.io/improviser/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Type it messy. Get a great prompt.">
+<meta property="og:description" content="Free prompt writer for ChatGPT, Claude, Gemini or any AI. No sign-up, and it shows you why each part is there.">
+<meta property="og:url" content="https://tahamaknoo.github.io/improviser/">
+<meta property="og:image" content="https://tahamaknoo.github.io/improviser/docs/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A messy handwritten request on a yellow pad, next to the clean prompt it turns into">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/shantell-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#say">Skip to the tool</a>
+
+<div class="desk">
+  <header class="top">
+    <a class="brand" href="./">Improviser</a>
+    <nav>
+      <a href="#examples">Examples</a>
+      <a href="#parts">Learn</a>
+      <a href="https://github.com/tahamaknoo/improviser">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="tool">
+    <div class="hero">
+      <h1><span class="messy">Type it messy.</span> <span class="neat">Get a great prompt.</span></h1>
+      <p>Say what you want in your own words. Get a prompt that works in any AI, and see why it works. Free, no sign-up.</p>
+    </div>
+
+    <div class="sheets">
+      <section class="pad" aria-label="Your words">
+        <div class="lines">
+          <label class="sr" for="say">What do you want the AI to do?</label>
+          <textarea id="say" rows="4" maxlength="4000" spellcheck="false" autocomplete="off" placeholder="Type it how you'd say it to a friend. Typos are fine."></textarea>
+        </div>
+        <div class="padfoot">
+          <button type="button" id="speak" class="quiet" hidden>Speak</button>
+          <button type="button" id="clear" class="quiet" hidden>Clear</button>
+          <button type="button" id="jump" class="go">See my prompt</button>
+        </div>
+
+        <div id="yesand" class="yesand" hidden>
+          <p class="q"><b>Yes, and</b> <span id="ask"></span></p>
+          <div id="chips" class="chips"></div>
+          <form id="own" class="own">
+            <label class="sr" for="ownText">Your own answer</label>
+            <input id="ownText" type="text" maxlength="160" autocomplete="off" placeholder="Or type your own">
+            <button type="submit">Add</button>
+            <button type="button" id="skip" class="quiet">Skip</button>
+          </form>
+        </div>
+        <div id="answered" class="answered"></div>
+
+        <div class="try">
+          <p>Nothing in mind? Try one:</p>
+          <div id="tries"></div>
+        </div>
+      </section>
+
+      <section class="sheet" id="sheet" aria-label="Your prompt">
+        <div class="sheethead">
+          <label for="kind">This is for</label>
+          <select id="kind"></select>
+          <p id="score" aria-live="polite"></p>
+        </div>
+        <div id="caps" class="caps" role="group" aria-label="Parts of your prompt"></div>
+        <div id="prompt" class="prompt"></div>
+        <div id="exampleBox" class="examplebox" hidden>
+          <label for="exampleText">Paste something you like. The AI will copy its style.</label>
+          <textarea id="exampleText" rows="3" maxlength="3000"></textarea>
+        </div>
+        <div class="refine" id="refine" role="group" aria-label="Change the prompt"></div>
+        <div class="extras">
+          <button type="button" id="picture" class="quiet">Save before and after as a picture</button>
+          <button type="button" id="local" class="quiet" hidden>Rewrite my words with Chrome's built-in AI</button>
+        </div>
+        <div class="after">
+          <button type="button" id="copy" class="copy">Copy prompt</button>
+          <div class="open" role="group" aria-label="Open the prompt in">
+            <span>or open in</span>
+            <button type="button" data-ai="chatgpt">ChatGPT</button>
+            <button type="button" data-ai="claude">Claude</button>
+            <button type="button" data-ai="gemini">Gemini</button>
+            <button type="button" data-ai="grok">Grok</button>
+            <button type="button" data-ai="perplexity">Perplexity</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<section class="band" id="examples">
+  <div class="wrap">
+    <h2>Same request, better answer</h2>
+    <p class="lead">Pick one and compare what the AI sends back. These replies are shortened examples.</p>
+    <div class="tabs" role="tablist" aria-label="Examples" id="tabs"></div>
+    <div id="show" role="tabpanel" tabindex="0" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="band parts" id="parts">
+  <div class="wrap">
+    <h2>What makes a prompt good</h2>
+    <p class="lead">There are seven parts. The first two do most of the work, so start there if you're new. The colours match the ones in your prompt.</p>
+    <dl id="lesson"></dl>
+    <p class="name">In improv theatre, you never shut down an idea. You say "yes, and..." and build on it. That's what this does with your words, and it's where the name comes from.</p>
+  </div>
+</section>
+
+<section class="band faq">
+  <div class="wrap">
+    <h2>Good to know</h2>
+    <details><summary>Is it really free?</summary><p>Yes. No account, no trial, no limit. It runs on your own device, so it costs nothing to keep online.</p></details>
+    <details><summary>Can anyone see what I type?</summary><p>No. Your words stay in your browser and never get sent to us. Close the tab and they're gone. They only leave when you choose: if you open your prompt in an AI app, that app gets it, and if you use Speak, your browser may send the sound to its own speech service.</p></details>
+    <details><summary>Is there an AI writing these?</summary><p>No. It's a set of rules that work out what kind of request you have, find what's missing and write the prompt. That's why it's instant. On some computers Chrome has a small AI built in, and you'll see a button to use it for tidying your words.</p></details>
+    <details><summary>Which AI do the prompts work in?</summary><p>All of them. They're plain words with no tricks, so they work in ChatGPT, Claude, Gemini, Grok, Copilot and whatever comes next.</p></details>
+    <details><summary>Can I change it or build on it?</summary><p>Please do. The code is open under the MIT licence. Each kind of request is one short block in <a href="https://github.com/tahamaknoo/improviser/blob/main/kinds.js">kinds.js</a>, so adding your own takes a few minutes.</p></details>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Made by <a href="https://github.com/tahamaknoo">Taha</a>. Free for everyone.</p>
+    <a class="big" href="#tool">Write a prompt</a>
+  </div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
