@@ -4,12 +4,14 @@ const URL_ = process.env.SITE || 'http://localhost:4600/';
 const bad = []; const ok = (name, pass, extra = '') => { console.log(pass ? 'ok  ' : 'FAIL', name, pass ? '' : extra); if (!pass) bad.push(name); };
 const LANDLORD = 'tell my landlord the heater is broken again its been 2 weeks im freezing';
 (async () => {
-  const b = await chromium.launch(); const errs = [], out = [];
+  const b = await chromium.launch(); const errs = [], out = [], visits = [];
   const open = async (opts = {}, init) => {
     const c = await b.newContext({ viewport: { width: 1280, height: 720 }, permissions: ['clipboard-read', 'clipboard-write'], acceptDownloads: true, ...opts });
     const p = await c.newPage(); if (init) await p.addInitScript(init);
     p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); p.on('pageerror', (e) => errs.push(e.message));
-    p.on('request', (r) => { if (!r.url().startsWith(new URL(URL_).origin) && !/^(data|blob):/.test(r.url())) out.push(r.url()); });
+    // The visit counter is the only thing allowed out, and it must never carry anyone's words.
+    await c.route(/^https:\/\/(static\.)?cloudflareinsights\.com\//, (x) => { visits.push(x.request().url() + (x.request().postData() || '')); return x.fulfill({ contentType: 'text/javascript', body: '' }); });
+    p.on('request', (r) => { if (/^https:\/\/(static\.)?cloudflareinsights\.com\//.test(r.url())) return; if (!r.url().startsWith(new URL(URL_).origin) && !/^(data|blob):/.test(r.url())) out.push(r.url()); });
     await p.goto(URL_); await p.waitForTimeout(400); return p;
   };
   const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
@@ -99,6 +101,6 @@ const LANDLORD = 'tell my landlord the heater is broken again its been 2 weeks i
   p = await open(phone, () => { Object.defineProperty(self, 'LanguageModel', { configurable: true, value: { availability: async () => 'available', create: async () => ({ prompt: async () => 'I need a note that tells my neighbour to turn the music down.', destroy() {} }) } }); });
   await p.fill('#say', 'neighbor music loud note pls'); await p.waitForTimeout(250); await p.tap('#more summary'); await p.tap('#local'); await p.waitForTimeout(300); ok('built-in AI rewrite lands', (await prompt(p)).includes('turn the music down'));
 
-  ok('nothing is sent anywhere', out.length === 0, out.join(' ')); ok('no errors', errs.length === 0, errs.join(' | '));
+  ok('only the visit counter talks to the outside', out.length === 0 && visits.length > 0, out.join(' ')); ok('the counter never gets your words', !visits.some((v) => /landlord|heater|freezing/i.test(decodeURIComponent(v)))); ok('no errors', errs.length === 0, errs.join(' | '));
   await b.close(); console.log(bad.length ? `${bad.length} FAILED` : 'ALL PASS'); process.exit(bad.length ? 1 : 0);
 })();
