@@ -6,6 +6,22 @@ const who = (ask, ...chips) => ({ id: 'who', part: 'audience', ask, chips });
 const tone = (...chips) => ({ id: 'tone', part: 'tone', ask: 'how should it sound?', chips });
 const line = (id, part, ask, chips, label, extra = {}) => ({ id, part, ask, chips, say: (v) => `${label}: ${lower(v)}.`, ...extra });
 
+// "Rewrite my post" means the words already exist, so the prompt asks for those words and protects them.
+const NOUN = 'linkedin post|blog post|post|caption|tweet|thread|bio|essay|article|blog|story|speech|report|newsletter|paragraph|intro(?:duction)?|draft|text|writing|piece|copy|toast|poem|review|statement|description';
+const EDIT = new RegExp(`^(?!(?:write|create|draft|generate)\\b)(?:.*\\b)?(?:(?:re-?write|re-?word|re-?phrase|proof ?read|polish|shorten|edit|improve|fix|tighten|tidy(?: up)?|clean up|punch up)\\s+(?:(?:my|this|the|an?|our|that|these|some)\\s+)(?:[\\w'-]+\\s+){0,3}?(?:${NOUN})s?\\b|make (?:my|this|the) (?:[\\w'-]+\\s+){0,3}?(?:${NOUN})s?\\b.{0,30}\\b(?:better|shorter|longer|clearer|simpler|funnier|punchier|stronger|more|less|sound)\\b|(?:${NOUN})s?\\b.{0,30}\\b(?:want|need|have|trying) to (?:re-?write|re-?word|re-?phrase|shorten|fix|improve|edit|polish)\\b)|^(?:re-?write|re-?word|re-?phrase|proof ?read|polish) (?:this|it|that)\\b`, 'i');
+const noun = (t) => (new RegExp(`\\b(${NOUN})s?\\b`, 'i').exec(t)?.[1] || 'text').toLowerCase().replace('linkedin', 'LinkedIn').replace(/^(blog|writing|copy|draft)$/, (w) => ({ blog: 'blog post' }[w] || 'text'));
+const edit = (social) => ({
+  edit: true,
+  match: EDIT,
+  lead: (t) => (/proof ?read/i.test(t) ? `Proofread my ${noun(t)} and fix the mistakes.` : social ? `Rewrite my ${noun(t)} so I can publish it as it is.` : `Rewrite my ${noun(t)} so it's clear and easy to read.`),
+  context: (t) => (t.split(' ').length < 30 ? `I'll paste my ${noun(t)} under this message.` : ''),
+  asks: [line('change', 'context', 'what should change?', ['Make it shorter', 'A stronger start', 'Simpler words', 'Sound more like me'], 'What to change'), who("who's reading it?", ...(social ? ['People who follow me', 'Customers', 'Employers', 'Friends'] : ['My teacher', 'Customers', 'My team', 'Anyone'])), tone('The way I talk', 'Friendly', 'Straight to the point', 'Professional')],
+  format: (t, f) => (/proof ?read/i.test(t) ? [`The corrected ${noun(t)} first, ready to use.`, 'Then a short list of what you fixed and why.'] : [`The rewritten ${noun(t)} first, ready to use.`, social && 'Then 2 other first lines I could use.', social && f.platform === 'X' ? 'Under 280 characters, unless mine is a thread.' : /\b(shorter|shorten|too long)\b/i.test(t) ? 'Clearly shorter than mine.' : 'About the same length as mine, or shorter.', 'Then a short list of what you changed and why.']),
+  rules: ['Keep my meaning, my facts and the way I talk.', "Don't add claims, numbers or stories I didn't write."],
+  more: ['Use normal everyday words, the way a person talks.', 'Point out anything in mine that might be wrong.'],
+  check: 'Compare it with my version, line by line. Where yours is no better, keep mine.',
+});
+
 export const VARIANTS = {
   email: [
     {
@@ -31,6 +47,7 @@ export const VARIANTS = {
     },
   ],
   social: [
+    edit(true),
     {
       match: /\b(bio|about me|profile (text|description))\b/i,
       lead: (t, f) => `Write a bio for my ${f.platform || 'social media'} profile.`,
@@ -260,6 +277,7 @@ export const VARIANTS = {
     },
   ],
   write: [
+    edit(false),
     {
       match: /\b(eulogy|funeral|passed (away|and|last|on)|few words|toast|speech|best man|maid of honou?r|vows)\b/i,
       lead: (t) => (/\b(eulogy|funeral|passed)\b/i.test(t) ? 'Help me write the words I want to say about them.' : 'Write a speech I can read out loud.'),
@@ -293,6 +311,16 @@ export const VARIANTS = {
     },
   ],
   general: [
+    edit(false),
+    {
+      match: /\b(postgres\w*|mysql|mongo\w*|redis|database|kubernetes|k8s|docker|nginx|terraform|aws|gcp|azure|heroku|linux|server|cluster|load balancer|replication|downtime|ci\/cd|pipeline|dns|ssl|deploy\w*|migrat(?:e|ing|ion)\w*)\b/i,
+      lead: () => 'Help me plan this technical job and do it safely.',
+      asks: [line('runs', 'context', 'where does it run?', ['AWS', 'Google Cloud', 'My own server', "I'm not sure"], 'Where it runs'), line('down', 'context', 'can it go offline?', ['No downtime', 'A few minutes is fine', "It isn't live yet"], 'Going offline')],
+      format: ['The approach you recommend and why, in a few lines.', 'The steps in order, with the exact commands or settings for each.', 'After each step, how I can tell it worked.', 'How to undo it if something goes wrong.'],
+      rules: ["Say which versions and settings you're assuming.", 'Warn me clearly before any step that could lose data or take something offline.', "If you're not sure about something, say so."],
+      more: ['Give me a way to practise this on a copy first.'],
+      check: 'Go through the steps as if this were live, and fix the one most likely to fail.',
+    },
     {
       match: /\b(translat\w*|traduc\w*|al ingl[eé]s|(in|to|into) (spanish|french|german|italian|hindi|arabic|chinese|japanese|portuguese|urdu|polish|english)|how do (you|i) say)\b/i,
       lead: () => 'Translate this the way a native speaker would say it.',

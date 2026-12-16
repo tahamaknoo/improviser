@@ -134,7 +134,7 @@ function drawBar() {
   $('first').hidden = same || !!copied;
   put('copyText', same ? 'Copied' : 'Copy prompt');
   if (same) {
-    const extra = { summary: 'the text', codefix: 'your code' }[now.kind.id] || (/I'll paste the job ad/.test(text) ? 'the job ad' : /I'll paste a few example rows/.test(text) ? 'a few rows' : '');
+    const extra = { summary: 'the text', codefix: 'your code' }[now.kind.id] || (/I'll paste my /.test(text) ? 'your text' : /I'll paste the job ad/.test(text) ? 'the job ad' : /I'll paste a few example rows/.test(text) ? 'a few rows' : '');
     const mac = /Mac/.test(navigator.platform);
     put('how', `${touch ? 'Now open your AI, hold your finger in its box and tap Paste.' : `Now open your AI and press ${mac ? 'Command' : 'Ctrl'} + V.`}${extra ? ` Add ${extra} under it.` : ''}`);
   }

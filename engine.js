@@ -65,6 +65,10 @@ function breathe(t) {
 // "Write a blog post about morning routines." -> "Morning routines." The first line already says the rest.
 const THING = 'caption|post|tweet|thread|script|reel|video|e-?mail|essay|article|blog|speech|story|newsletter|report|poem|toast|piece|bio|carousel|short';
 function topic(t, kind) {
+  if (kind.edit) {
+    const m = /^[\w'-]+(?: up)? (?:my|this|the|an?|our) (?:[\w'-]+ ){1,3}about (.{6,})$/i.exec(t);
+    return m ? cap(m[1]) : t;
+  }
   if (['social', 'script', 'write'].includes(kind.id)) {
     const m = new RegExp(`^(?:\\S+\\s+){0,8}?(?:${THING})s?\\s+(?:(?:idea|post|video|script|caption)s?\\s+)?(?:for (?:a|an|my) [\\w -]{0,20}(?:reel|video|short)\\s+)?(?:about|on|${kind.id === 'write' ? '' : 'for|'}saying)\\s+(.{6,})$`, 'i').exec(t);
     if (m) return cap(m[1]);
@@ -113,7 +117,12 @@ useWeights(WEIGHTS);
 /** Scores from the plain keyword rules in kinds.js. They nudge the trained reader. */
 export const ruleScores = (text) => { const t = text.toLowerCase(); return KINDS.map((k) => (k.need && !k.need.test(t) ? 0 : k.match.reduce((n, [re, w]) => n + (re.test(t) ? w : 0), 0))); };
 
+// Moving or setting up servers is a job to plan. It isn't an idea list, and nothing is broken yet.
+const OPS = /^(?:(?:please|help me|i (?:need|want|have) to|we (?:need|want|have) to|how (?:do|can|should) (?:i|we)|how to)\s+)*(?:migrate|move|deploy|set ?up|upgrade|configure|install|scale|back ?up)\b.*\b(?:postgres\w*|mysql|mongo\w*|redis|database|kubernetes|k8s|docker|nginx|terraform|aws|gcp|azure|heroku|linux|server|cluster|load balancer|ssl|dns)\b/i;
+const BROKEN = /\b(error|broken|bug|crash\w*|fail(?:s|ed|ing)?|not working|(?:doesn|won|can)'?t)\b/i;
+
 export function detect(text) {
+  if (OPS.test(text) && !BROKEN.test(text)) return KINDS.find((k) => k.id === 'general');
   const { hits, ranked } = read(text, ruleScores(text));
   // Nothing it recognises, or no idea: use the general kind instead of guessing.
   const best = hits < 1 || ranked[0].p < 0.16 ? 'general' : ranked[0].id;
@@ -139,7 +148,9 @@ export function improve({ raw, kind: kindId, answers = {}, refine = {}, example 
   const base = KINDS.find((k) => k.id === kindId) || detect(rewritten || raw);
   const kind = { ...base, ...VARIANTS[base.id]?.find((v) => v.match.test(`${clean} ${rewritten}`)), match: base.match };
   const found = facts(`${clean}`);
-  const about = rewritten.trim() || topic(clean, kind);
+  let about = rewritten.trim() || topic(clean, kind);
+  // "Rewrite my post about" says nothing the first line doesn't already say.
+  if (kind.edit && /^[\w'-]+(?: up)? (?:my|this|the|it|that|an?|our)\b(?: [\w'-]+){0,2}(?: (?:about|on|for|to))?[.?!]?$/i.test(about)) about = '';
   // Some kinds have no use for a part. Nobody needs a tone for a bug fix.
   const partIds = (kind.parts || ORDER).filter((p) => !['tone', 'audience'].includes(p) || kind.asks.some((k) => k.part === p) || (p === 'tone' && example.trim()));
 
@@ -163,7 +174,8 @@ export function improve({ raw, kind: kindId, answers = {}, refine = {}, example 
     const said = a.say ? a.say(g.value) : sentence(a.id === 'who' ? lower(g.value) : g.value);
     lines[a.part].push(said);
   }
-  if (kind.context) lines.context.push(kind.context);
+  const extra = run(kind.context, clean, f);
+  if (extra) lines.context.push(extra);
   lines.format.push(...run(kind.format, clean, f).filter(Boolean));
   if (lines.format.some((l) => /^(Length|It has to fit)/.test(l))) lines.format = lines.format.filter((l) => !/^Under \d+ words/.test(l));
   else if (found.length && ['email', 'social', 'write', 'script', 'summary'].includes(base.id)) lines.format = [`Length: ${found.length}.`, ...lines.format.filter((l) => !/^(Under|Short enough)/.test(l))];
