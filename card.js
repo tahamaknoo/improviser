@@ -1,5 +1,4 @@
 // Draws the before and after picture people can post. 1600 x 900, all in the browser.
-const C = { goal: '#ffe45c', context: '#a9defc', audience: '#ffb9d6', tone: '#ffcb94', format: '#cdee86', rules: '#d8c9ff', check: '#9eeadb' };
 const HAND = '"Shantell Sans", cursive', TEXT = '"Atkinson Next", sans-serif', INK = '#141b4d';
 
 function wrap(g, text, width) {
@@ -16,7 +15,7 @@ function wrap(g, text, width) {
   return lines;
 }
 
-export async function drawCard({ before, sections, score }) {
+export async function drawCard({ before, sections }) {
   await Promise.all([document.fonts.load(`600 40px ${HAND}`), document.fonts.load(`400 24px ${TEXT}`), document.fonts.load(`700 24px ${TEXT}`)]);
   const W = 1600, H = 900;
   const cv = Object.assign(document.createElement('canvas'), { width: W, height: H });
@@ -36,11 +35,11 @@ export async function drawCard({ before, sections, score }) {
     const lh = size * 1.42, rows = []; let y = 0;
     for (const s of sections) {
       g.font = `700 ${size}px ${TEXT}`;
-      if (s.part === 'goal') { for (const l of wrap(g, s.lines.join(' '), width)) { rows.push({ y, t: l, x: 0, mark: s.part, bold: true }); y += lh; } y += size * .55; continue; }
+      if (s.part === 'goal') { for (const l of wrap(g, s.lines.join(' '), width)) { rows.push({ y, t: l, x: 0, mark: true, bold: true }); y += lh; } y += size * .55; continue; }
       let indent = 0;
-      if (s.label) { indent = g.measureText(s.label).width + size * .75; rows.push({ y, t: s.label, x: 0, mark: s.part, bold: true }); }
+      if (s.label) { indent = g.measureText(`${s.label}: `).width; rows.push({ y, t: `${s.label}:`, x: 0, bold: true }); }
       g.font = `400 ${size}px ${TEXT}`;
-      if (s.list) { y += lh; for (const l of s.lines) { wrap(g, l, width - size * 1.1).forEach((t, i) => { rows.push({ y, t, x: size * 1.1, dot: i ? null : s.part }); y += lh; }); } } else {
+      if (s.list) { y += lh; for (const l of s.lines) { wrap(g, l, width - size * 1.1).forEach((t, i) => { rows.push({ y, t, x: size * 1.1, dot: !i }); y += lh; }); } } else {
         const words = s.lines.join(' ').replace(/\s+/g, ' ').split(' '); let line = '', at = indent;
         for (const w of words) { const n = line ? `${line} ${w}` : w; if (g.measureText(n).width > width - at) { rows.push({ y, t: line, x: at }); y += lh; line = w; at = 0; } else line = n; }
         rows.push({ y, t: line, x: at }); y += lh;
@@ -49,14 +48,14 @@ export async function drawCard({ before, sections, score }) {
     }
     return { rows, height: y, lh };
   };
-  let size = 30, L = layout(size);
+  let size = 42, L = layout(size);
   while (L.height > room && size > 18) L = layout(--size);
   g.save(); g.beginPath(); g.rect(sx, sy, sw, sh - 14); g.clip();
   for (const r of L.rows) {
     const y = top + r.y + size;
     g.font = `${r.bold ? 700 : 400} ${size}px ${TEXT}`;
-    if (r.mark) { g.fillStyle = C[r.mark]; g.beginPath(); g.roundRect(x + r.x - 8, y - size * .98, g.measureText(r.t).width + 16, size * 1.32, 3); g.fill(); }
-    if (r.dot) { g.fillStyle = C[r.dot]; g.strokeStyle = 'rgba(20,27,77,.3)'; g.beginPath(); g.rect(x + 2, y - size * .56, size * .36, size * .36); g.fill(); g.stroke(); }
+    if (r.mark) { g.fillStyle = '#ffe45c'; g.beginPath(); g.roundRect(x + r.x - 8, y - size * .98, g.measureText(r.t).width + 16, size * 1.32, 3); g.fill(); }
+    if (r.dot) { g.fillStyle = '#525a8a'; g.beginPath(); g.arc(x + size * .3, y - size * .33, size * .13, 0, 7); g.fill(); }
     g.fillStyle = INK; g.fillText(r.t, x + r.x, y);
   }
   if (L.height > room) { const f = g.createLinearGradient(0, sy + sh - 130, 0, sy + sh - 20); f.addColorStop(0, 'rgba(255,255,255,0)'); f.addColorStop(1, '#fff'); g.fillStyle = f; g.fillRect(sx, sy + sh - 130, sw, 130); }
@@ -82,6 +81,6 @@ export async function drawCard({ before, sections, score }) {
   // Footer
   g.fillStyle = '#fff'; g.font = `700 34px ${HAND}`; g.fillText('Improviser', 60, 858);
   g.font = `400 26px ${TEXT}`; g.fillStyle = '#cfd6ff'; g.fillText('tahamaknoo.github.io/improviser', 262, 857);
-  g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = `700 26px ${TEXT}`; g.fillText(`${score[0]} of ${score[2]} parts before, ${score[1]} of ${score[2]} after`, W - 56, 857);
+  g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = `700 26px ${TEXT}`; g.fillText('Type it messy. Get a great prompt.', W - 56, 857);
   return new Promise((ok, no) => cv.toBlob((b) => (b ? ok(b) : no(new Error('no picture'))), 'image/png'));
 }

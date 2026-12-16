@@ -11,17 +11,20 @@ const tone = (...chips) => ({ id: 'tone', part: 'tone', ask: 'how should it soun
 const level = { id: 'level', part: 'audience', label: 'About me', ask: 'how much do you already know?', chips: ['Total beginner', 'I know a bit', "I'm experienced"],
   say: (v) => ({ 'Total beginner': "I'm a total beginner, so explain every step and skip the jargon.", 'I know a bit': 'I know the basics, so explain only the tricky parts.', "I'm experienced": "I'm experienced, so keep explanations to a minimum." }[v] || `${v}.`) };
 
+// Only call it an email when they said so, or when it's going to someone you'd email.
+const medium = (t) => (/\be-?mail/i.test(t) ? 'email' : /\bletter\b/i.test(t) ? 'letter' : /\b(text|whatsapp|dm|message|sms|note)\b/i.test(t) || !/\b(boss|manager|landlord|agent|client|customer|supplier|company|bank|school|teacher|professor|prof|hr|recruiter|council|insurance|invoice|airline|hotel|lawyer|accountant)\b/i.test(t) ? 'message' : 'email');
+
 export const KINDS = [
   {
     id: 'email', name: 'Email or message',
     match: [[/\b(e-?mails?|mail)\b/, 5], [/\b(reply|respond|message|dm|whatsapp|letter)\b/, 3], [/\btext (my|him|her|them|a)\b/, 4], [/\b(tell|ask|remind|thank|apologi[sz]e to|complain to|inform|convince)\s+(my|the|a|him|her|them|our)\b/, 4], [/\b(landlord|boss|manager|client|hr|professor)\b/, 1.5]],
-    lead: (t) => (/\b(text|whatsapp|dm|message|sms)\b/i.test(t) && !/\be-?mail/i.test(t) ? 'Write a message I can send without editing it.' : /\bletter\b/i.test(t) ? 'Write a letter I can send without editing it.' : 'Write an email I can send without editing it.'),
+    lead: (t) => `Write ${{ letter: 'a letter', message: 'a message', email: 'an email' }[medium(t)]} I can send without editing it.`,
     asks: [
       who(['My boss', 'A client', 'A company', 'A friend'], "who's reading it?"),
-      { id: 'result', part: 'context', ask: 'what should happen after they read it?', chips: ['They reply', 'They fix a problem', 'They say yes', 'They just need to know'], say: (v) => `What I want to happen: ${lower(v)}.` },
-      tone('Friendly', 'Polite but firm', 'Formal', 'Warm and sorry'),
+      { id: 'result', part: 'context', ask: 'what should they do after reading it?', chips: ['Reply', 'Fix it', 'Say yes', 'Just know about it'], say: (v) => `I want them to ${lower(v)}.` },
+      tone('Friendly', 'Polite but firm', 'Formal', 'Warm'),
     ],
-    format: (t) => [!/\b(text|whatsapp|dm|sms)\b/i.test(t) && 'A subject line under 8 words.', 'The point in the first two sentences, then only the details they need.', 'One clear ask at the end, with a date if it needs one.', 'Under 150 words.'],
+    format: (t) => [medium(t) === 'email' && 'A subject line under 8 words.', 'The point in the first two sentences, then only the details they need.', 'One clear ask at the end, with a date if it needs one.', 'Under 150 words.'],
     rules: ['No stiff openers like "I hope this email finds you well."', "Don't make up names, dates or promises. If a fact is missing, leave a [blank] for me."],
     more: ['Use normal everyday words, the way a person talks.', "Don't blame or threaten, even if I sound annoyed."],
     check: "Read it once as the person receiving it. If they'd have to ask what I want, fix that first.",
@@ -29,14 +32,14 @@ export const KINDS = [
   {
     id: 'social', name: 'Social post',
     match: [[/\b(caption|hashtags?|tweets?|thread|carousel)\b/, 6], [/\b(instagram|tiktok|linkedin|facebook|threads|twitter|pinterest)\b/, 4], [/\b(post|bio)\b/, 2.5], [/\bx post\b/, 5], [/\bgo viral\b/, 2]],
-    lead: (t, f) => `Write ${{ Instagram: 'an Instagram caption', LinkedIn: 'a LinkedIn post', X: /thread/i.test(t) ? 'a thread for X' : 'a post for X', TikTok: 'a TikTok caption', Facebook: 'a Facebook post', Pinterest: 'a Pinterest description', Threads: 'a Threads post', YouTube: 'a YouTube community post' }[f.platform] || 'a social media post'}.`,
+    lead: (t, f) => f.count > 1 && /\b(posts|captions|tweets)\b/i.test(t) ? `Write ${f.count} ${{ X: 'posts for X', LinkedIn: 'LinkedIn posts' }[f.platform] || `${f.platform ? `${f.platform} ` : ''}${/captions/i.test(t) ? 'captions' : 'posts'}`}.` : !f.platform && /\bthread\b/i.test(t) ? 'Write a thread I can post.' : !f.platform && /\bcaption\b/i.test(t) ? 'Write a caption I can post.' : `Write ${{ Instagram: 'an Instagram caption', LinkedIn: 'a LinkedIn post', X: /thread/i.test(t) ? 'a thread for X' : 'a post for X', TikTok: 'a TikTok caption', Facebook: 'a Facebook post', Pinterest: 'a Pinterest description', Threads: 'a Threads post', YouTube: 'a YouTube community post' }[f.platform] || 'a social media post'}.`,
     asks: [
       { id: 'platform', part: 'format', ask: 'where are you posting it?', chips: ['Instagram', 'X', 'LinkedIn', 'TikTok'], fact: 'platform', silent: true },
       who(['People near me', 'Business owners', 'Beginners', 'My friends'], 'who should stop and read it?'),
       { id: 'next', part: 'context', ask: 'what should they do next?', chips: ['Comment', 'Buy or book', 'Follow me', 'Share it'], say: (v) => `After reading, I want people to ${lower(v)}.` },
       tone('Friendly', 'Funny', 'Straight to the point', 'Inspiring'),
     ],
-    format: (t, f) => ['3 versions, each with a clearly different angle.', 'A first line that makes someone stop scrolling. No warm-up.', { X: 'Under 280 characters each, unless I asked for a thread.', LinkedIn: 'Short lines with space between them, under 200 words.', Instagram: 'Under 80 words, then 3 to 5 hashtags that fit.', TikTok: 'One or two lines, then 3 hashtags that fit.' }[f.platform] || 'Short enough to read in ten seconds.'],
+    format: (t, f) => [f.count > 1 ? 'Each one with a clearly different idea.' : '3 versions, each with a clearly different angle.', 'A first line that makes someone stop scrolling. No warm-up.', { X: 'Under 280 characters each, unless I asked for a thread.', LinkedIn: 'Short lines with space between them, under 200 words.', Instagram: 'Under 80 words, then 3 to 5 hashtags that fit.', TikTok: 'One or two lines, then 3 hashtags that fit.' }[f.platform] || 'Short enough to read in ten seconds.'],
     rules: ['Use the real details I gave you and never invent any.', 'No hype words like "amazing", "game-changer" or "unlock".'],
     more: ['One idea per post. Cut anything that competes with it.', "Write it so it makes sense to someone who's never heard of me."],
     check: "For each version, ask if you'd stop for that first line. If not, rewrite it.",
@@ -98,7 +101,7 @@ export const KINDS = [
       { id: 'shape', part: 'format', ask: 'what shape?', chips: ['Square', 'Tall for phones', 'Wide'], say: (v) => `Shape: ${{ Square: 'square, 1:1', 'Tall for phones': 'tall, 9:16', Wide: 'wide, 16:9' }[v] || lower(v)}.` },
     ],
     parts: ['goal', 'tone', 'format', 'rules'],
-    format: [], rules: ['No text, no watermark, no border, and natural-looking hands and faces.'],
+    format: [], rules: (t) => [`No text, no watermark and no border.${/\b(man|woman|girl|boy|person|people|kid|child|baby|family|friends?|me|her|him|portrait|couple|chef|teacher|doctor|wedding|king|queen|princess|knight|wizard|player|dancer|singer)\b/i.test(t) ? ' Natural-looking hands and faces.' : ''}`],
     more: ['Keep the background simple so the subject stands out.', 'Use no more than 3 main colours.'],
   },
   {
@@ -255,7 +258,9 @@ export const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // "make me a picture of a dog on a beach" -> "a dog on a beach"
 export function subject(t) {
   let s = t.replace(/[.!?]+$/, '').trim();
-  s = s.replace(/^(i (want|need)( you to)?|please|can you|could you)\s+/i, '')
+  const thing = /\b(?:logo|tattoo)s?\b(?:(?!\b(?:for|of|with)\b).){0,30}\b(?:for|of|with)\s+(.{3,})$/i.exec(s);
+  if (thing) return lower(thing[1]);
+  s = s.replace(/^(i |we )?(want|need|would like|am looking for|looking for)( you to)?\s+|^(please|can you|could you)\s+/i, '')
     .replace(/^(make|create|draw|paint|generate|design|render|sketch|give|get)\s+(me\s+)?/i, '')
     .replace(/^(an?|the|some)?\s*((\w+\s+)?(image|picture|photo|pic|illustration|drawing|painting|logo|poster|wallpaper|portrait|icon|avatar|thumbnail)s?)\s+(of|for|with|showing|about)\s+/i, (m, a, b, c) => (c && !/^(nice|cool|good|great|simple|ai)\s/i.test(c) ? `${c.trim()} ` : ''));
   return s ? lower(s) : 'the subject';

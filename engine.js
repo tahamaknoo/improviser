@@ -1,5 +1,8 @@
 // Turns a messy request into a strong prompt. Pure functions: no network, no AI, no storage.
 import { KINDS, lower, cap } from './kinds.js';
+import { VARIANTS } from './variants.js';
+import { read, useWeights } from './reader.js';
+import { WEIGHTS } from './weights.js';
 
 export { KINDS };
 
@@ -19,7 +22,7 @@ const LABEL = { context: "What it's about", audience: "Who it's for", tone: 'How
 
 const SHORT = { u: 'you', ur: 'your', r: 'are', pls: 'please', plz: 'please', thx: 'thanks', ty: 'thank you', bc: 'because', cuz: 'because', coz: 'because', becuase: 'because', w: 'with', wanna: 'want to', gonna: 'going to', gotta: 'have to', gimme: 'give me', lemme: 'let me', dunno: "don't know", idk: "I don't know", im: "I'm", ive: "I've", id: "I'd", dont: "don't", doesnt: "doesn't", didnt: "didn't", cant: "can't", wont: "won't", isnt: "isn't", wasnt: "wasn't", arent: "aren't", havent: "haven't", hasnt: "hasn't", shouldnt: "shouldn't", couldnt: "couldn't", wouldnt: "wouldn't", thats: "that's", whats: "what's", hes: "he's", shes: "she's", theyre: "they're", youre: "you're", theres: "there's", lets: "let's", insta: 'Instagram', ig: 'Instagram', fb: 'Facebook', yt: 'YouTube', bday: 'birthday', biz: 'business', msg: 'message', ppl: 'people', tmrw: 'tomorrow', tmr: 'tomorrow', rn: 'right now', asap: 'as soon as possible', abt: 'about', pic: 'picture', pics: 'pictures', vid: 'video', vids: 'videos', alot: 'a lot', teh: 'the', thier: 'their', recieve: 'receive', definately: 'definitely', seperate: 'separate', tommorow: 'tomorrow', tomorow: 'tomorrow', wierd: 'weird', freind: 'friend', buisness: 'business', calender: 'calendar', restraunt: 'restaurant', gr8: 'great', b4: 'before', sth: 'something', smth: 'something', kinda: 'a bit', sorta: 'a bit' };
 const NAMES = { instagram: 'Instagram', tiktok: 'TikTok', linkedin: 'LinkedIn', facebook: 'Facebook', twitter: 'Twitter', youtube: 'YouTube', whatsapp: 'WhatsApp', chatgpt: 'ChatGPT', google: 'Google', python: 'Python', javascript: 'JavaScript', react: 'React', excel: 'Excel', html: 'HTML', css: 'CSS', cv: 'CV', ai: 'AI', usa: 'USA', uk: 'UK', monday: 'Monday', tuesday: 'Tuesday', wednesday: 'Wednesday', thursday: 'Thursday', friday: 'Friday', saturday: 'Saturday', sunday: 'Sunday', japan: 'Japan', tokyo: 'Tokyo', paris: 'Paris', london: 'London', italy: 'Italy', rome: 'Rome', spain: 'Spain', india: 'India', dubai: 'Dubai', bali: 'Bali', english: 'English', spanish: 'Spanish', french: 'French', christmas: 'Christmas', iphone: 'iPhone', ipad: 'iPad', macbook: 'MacBook', samsung: 'Samsung', android: 'Android', nasa: 'NASA', pdf: 'PDF', api: 'API', seo: 'SEO', i: 'I' };
-const FILLER = [/\b(do )?(you|u) know what i mean\b[?.!]*/gi, /\bif that makes sense\b/gi, /\bor (something|whatever|smth)( like that)?\b/gi, /\b(lol|lmao|haha+|hehe+|tbh|ngl|fr|omg|bruh?|bro|dude|umm+|uhh+|uh|um|hmm+)\b[,.!]*/gi, /\b(basically|literally|honestly|just like)\b,?/gi, /(^|[,.]\s*)(like|so|ok|okay|well|yeah),\s+/gi, /\bidk\b(?!,? (how|what|why|if|which|where|who|when))[,.]?/gi];
+const FILLER = [/\b(do )?(you|u) know what i mean\b[?.!]*/gi, /\bif that makes sense\b/gi, /\bor (something|whatever|smth)( like that)?\b(?! else)/gi, /\b(lol|lmao|haha+|hehe+|tbh|ngl|fr|omg|bruh?|bro|dude|umm+|uhh+|uh|um|hmm+)\b[,.!]*/gi, /\b(basically|literally|honestly|just like)\b,?/gi, /(^|[,.]\s*)(like|so|ok|okay|well|yeah),\s+/gi, /\bidk\b(?!,? (how|what|why|if|which|where|who|when))[,.]?/gi];
 const OPENERS = /^((hey|hi|hello|yo|ok|okay|so|please|chat ?gpt|claude|gemini|ai|there)\b[\s,!.:]*|(can|could|would|will) (you|u) (please |pls )?|(i (want|need|would like|'d like)|i'd like) (you|u) to |(help me (to )?(?=(write|make|create|build|plan|find|fix|come up))))/i;
 
 export function tidy(raw) {
@@ -27,6 +30,7 @@ export function tidy(raw) {
   for (const f of FILLER) t = t.replace(f, (m, a) => (typeof a === 'string' && /[,.]/.test(a) ? `${a} ` : ' '));
   t = t.replace(/\s+/g, ' ').trim();
   for (let i = 0; i < 4 && OPENERS.test(t); i++) t = t.replace(OPENERS, '').trim();
+  if (t.split(' ').length > 5) t = t.replace(/([.,!]?)\s*\b(thank you( so much| very much)?|thanks( a lot| in advance)?|thx|ty|cheers)[.! ]*$/i, '$1').trim();
   t = t.replace(/(?<![\w'@#./-])([A-Za-z][\w]*)(?![\w'@/-]|\.\w)/g, (w) => {
     const k = w.toLowerCase();
     if (k === 'id' && !/^id$/.test(w)) return w;
@@ -44,8 +48,8 @@ export function tidy(raw) {
 }
 
 // People type without full stops. Add one where a new thought clearly starts.
-const STARTS = /\s(?=(?:it's been|i'm|i've|i have|i need|he has|she has|they have|he's|she's|they're|we're|make it|keep it|please)\b)/gi;
-const GLUE = /(?:^|\s)(?:because|that|when|if|and|but|so|think|thinking|say|saying|says|what|how|where|why|while|since|as|than|or|who|which|know|like|mean|feel|sure|until|before|after|now|everything|anything|something|things|places|stuff|with|for|to|of|in|on|about|the|a|an|my|is|are|was|can|you|not)$/i;
+const STARTS = /\s(?=(?:it's been|i'm|i have an? (?:\w+ )?(?:exam|test|interview|meeting|deadline)|he has (?:everything|no|a)|she has (?:everything|no|a)|make it|keep it|please(?!:| ?$))\b)/gi;
+const GLUE = /(?:^|\s)(?:because|that|when|if|and|but|so|think|thinking|say|saying|says|what|how|where|why|while|since|as|than|or|who|which|know|like|mean|feel|sure|somehow|don't|doesn't|didn't|won't|can't|just|please|said|says|told|thinks|whether|do|does|did|any|me|i|mention|announcing|you|we|they|he|she|it|until|before|after|now|everything|anything|something|things|places|stuff|with|for|to|of|in|on|about|the|a|an|my|is|are|was|can|you|not)$/i;
 function breathe(t) {
   let out = '', from = 0;
   for (const m of t.matchAll(STARTS)) {
@@ -84,7 +88,7 @@ export function facts(text) {
   if (m && !/\b(serious|professional) (app|website|site|tool|page|logo|game|problem|issue)\b/.test(t)) f.tone = m[1].trim();
   m = /\b(\d[\d,]*)[\s-]*(words?|sentences?|lines?|paragraphs?|characters?|pages?|minutes?|mins?|seconds?|secs?|slides?|bullet points?)\b/.exec(t);
   if (m) f.length = `${m[1]} ${m[2].replace(/^mins?$/, 'minutes').replace(/^secs?$/, 'seconds')}`;
-  m = /\b(\d{1,3}|two|three|four|five|six|seven|eight|nine|ten|twenty)\s+(?:\w+\s+){0,2}(ideas|tips|names|options|examples|captions|tweets|titles|ways|recipes|questions|slogans|gifts)\b/.exec(t);
+  m = /\b(\d{1,3}|two|three|four|five|six|seven|eight|nine|ten|twenty)\s+(?:\w+\s+){0,2}(ideas|tips|names|posts|options|examples|captions|tweets|titles|ways|recipes|questions|slogans|gifts)\b/.exec(t);
   if (m) f.count = NUM[m[1]] || Number(m[1]);
   m = /\b(instagram|insta|ig|tiktok|linkedin|facebook|fb|pinterest|threads|twitter|youtube)\b/.exec(t) || /\b(tweet|thread for x|on x|x post)\b/.exec(t);
   if (m) f.platform = { insta: 'Instagram', ig: 'Instagram', instagram: 'Instagram', tiktok: 'TikTok', linkedin: 'LinkedIn', facebook: 'Facebook', fb: 'Facebook', pinterest: 'Pinterest', threads: 'Threads', youtube: 'YouTube' }[m[1]] || 'X';
@@ -105,15 +109,15 @@ export function facts(text) {
   return f;
 }
 
+useWeights(WEIGHTS);
+/** Scores from the plain keyword rules in kinds.js. They nudge the trained reader. */
+export const ruleScores = (text) => { const t = text.toLowerCase(); return KINDS.map((k) => (k.need && !k.need.test(t) ? 0 : k.match.reduce((n, [re, w]) => n + (re.test(t) ? w : 0), 0))); };
+
 export function detect(text) {
-  const t = text.toLowerCase();
-  let best = null;
-  for (const k of KINDS) {
-    if (k.need && !k.need.test(t)) continue;
-    const score = k.match.reduce((n, [re, w]) => n + (re.test(t) ? w : 0), 0);
-    if (score > (best?.score ?? 1.9)) best = { kind: k, score };
-  }
-  return best?.kind || KINDS.at(-1);
+  const { hits, ranked } = read(text, ruleScores(text));
+  // Nothing it recognises, or no idea: use the general kind instead of guessing.
+  const best = hits < 1 || ranked[0].p < 0.16 ? 'general' : ranked[0].id;
+  return KINDS.find((k) => k.id === best);
 }
 
 // ---- Writing the prompt ----
@@ -132,7 +136,8 @@ const sentence = (s) => { const t = cap(String(s).trim()); return /[.!?]$/.test(
 export function improve({ raw, kind: kindId, answers = {}, refine = {}, example = '', rewritten = '' }) {
   const words = (String(raw).match(/[\p{L}\p{N}']+/gu) || []).length;
   const clean = tidy(raw);
-  const kind = KINDS.find((k) => k.id === kindId) || detect(`${raw} ${clean} ${rewritten}`);
+  const base = KINDS.find((k) => k.id === kindId) || detect(rewritten || raw);
+  const kind = { ...base, ...VARIANTS[base.id]?.find((v) => v.match.test(`${clean} ${rewritten}`)), match: base.match };
   const found = facts(`${clean}`);
   const about = rewritten.trim() || topic(clean, kind);
   // Some kinds have no use for a part. Nobody needs a tone for a bug fix.
@@ -149,7 +154,7 @@ export function improve({ raw, kind: kindId, answers = {}, refine = {}, example 
 
   const lines = Object.fromEntries(ORDER.map((p) => [p, []]));
   lines.goal.push(run(kind.lead, clean, f, value));
-  if (!kind.paragraph && about) lines.context.push(about);
+  if ((!kind.paragraph || kind.about) && about) lines.context.push(about);
   for (const a of kind.asks) {
     const g = given[a.id];
     if (!g || a.silent) continue;
@@ -162,7 +167,7 @@ export function improve({ raw, kind: kindId, answers = {}, refine = {}, example 
   lines.format.push(...run(kind.format, clean, f).filter(Boolean));
   if (lines.format.some((l) => /^(Length|It has to fit)/.test(l))) lines.format = lines.format.filter((l) => !/^Under \d+ words/.test(l));
   else if (found.length && !kind.paragraph) lines.format = [`Length: ${found.length}.`, ...lines.format.filter((l) => !/^(Under|Short enough)/.test(l))];
-  lines.rules.push(...kind.rules);
+  lines.rules.push(...run(kind.rules, clean, f));
   if (kind.check) lines.check.push(kind.check);
 
   if (refine.more) lines.rules.push(...kind.more);

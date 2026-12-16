@@ -1,20 +1,11 @@
-// The before and after examples, and the quick ones under the pad.
+// The before and after examples. The messy ones shown on the pad are in types.js.
 // The replies are written as short examples of what an AI sends back. Keep them free of made-up facts.
-
-export const TRY = [
-  { name: 'Angry landlord email', text: 'tell my landlord the heater is broken again its been 2 weeks im freezing' },
-  { name: 'Bakery caption', text: 'insta caption for my bakery new croissants' },
-  { name: 'Broken button', text: 'my website button doesnt work when i click it' },
-  { name: 'Black holes', text: 'explain black holes' },
-  { name: 'Cat on a bike', text: 'make a picture of a cat riding a bike in paris' },
-  { name: 'Quit my job?', text: 'should i quit my job and start a business' },
-];
 
 export const SHOW = [
   {
     tab: 'An email',
     text: 'tell my landlord the heater is broken again its been 2 weeks im freezing',
-    answers: { result: 'They fix a problem', tone: 'Polite but firm' },
+    answers: { result: 'Fix it', tone: 'Polite but firm' },
     weak: ['Dear [Landlord\'s Name],', 'I hope this message finds you well. I am writing to bring to your attention an issue regarding the heating system in my residence. I would greatly appreciate it if you could look into this matter at your earliest convenience.', 'Thank you for your time and understanding.'],
     strong: ['Subject: Heater broken for 2 weeks', 'Hi [name],', "The heater has broken again, and I've been without heat for two weeks. The flat is freezing.", 'Please send someone to fix it by [date]. I can let them in on [days].', 'Can you reply today with a time?'],
     point: 'The first one is so polite it never asks for anything. The second one gets a date.',

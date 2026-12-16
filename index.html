@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Improviser: type it messy, get a great prompt</title>
 <meta name="description" content="Say what you want in your own words. Improviser turns it into a prompt that works in ChatGPT, Claude, Gemini or any AI, and shows you why. Free, no sign-up.">
 <meta name="theme-color" content="#2337c6">
@@ -37,68 +37,102 @@
 
   <main id="tool">
     <div class="hero">
-      <h1><span class="messy">Type it messy.</span> <span class="neat">Get a great prompt.</span></h1>
-      <p>Say what you want in your own words. Get a prompt that works in any AI, and see why it works. Free, no sign-up.</p>
+      <h1><span>Type it messy.</span> <span>Get a great prompt.</span></h1>
+      <p>Free, no sign-up. Works in any AI.</p>
     </div>
 
-    <div class="sheets">
-      <section class="pad" aria-label="Your words">
-        <div class="lines">
-          <label class="sr" for="say">What do you want the AI to do?</label>
-          <textarea id="say" data-gramm="false" data-enable-grammarly="false" rows="4" maxlength="4000" spellcheck="false" autocomplete="off" placeholder="Type it how you'd say it to a friend. Typos are fine."></textarea>
-        </div>
-        <div class="padfoot">
-          <button type="button" id="speak" class="quiet" hidden>Speak</button>
-          <button type="button" id="clear" class="quiet" hidden>Clear</button>
-          <button type="button" id="jump" class="go">See my prompt</button>
-        </div>
-
-        <div id="yesand" class="yesand" hidden>
-          <p class="q"><b>Yes, and</b> <span id="ask"></span></p>
-          <div id="chips" class="chips"></div>
-          <form id="own" class="own">
-            <label class="sr" for="ownText">Your own answer</label>
-            <input id="ownText" type="text" maxlength="160" autocomplete="off" placeholder="Or type your own">
-            <button type="submit">Add</button>
-            <button type="button" id="skip" class="quiet">Skip</button>
-          </form>
-        </div>
-        <div id="answered" class="answered"></div>
-
-        <div class="try">
-          <p>Nothing in mind? Try one:</p>
-          <div id="tries"></div>
+    <div class="editor" id="editor">
+      <section class="strip" aria-label="What you need, optional">
+        <p class="pick" id="pick" aria-live="polite"><span id="pickText">What do you need? Pick one, or just type.</span> <button type="button" id="switch" hidden></button> <button type="button" id="fresh" hidden>Start fresh</button></p>
+        <div class="slider" id="slider">
+          <button type="button" class="arrow back" id="back" tabindex="-1" aria-label="Show the ones before"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="track" id="track"><div class="tabsrow" id="types" role="toolbar" aria-label="What do you need? Optional"></div></div>
+          <button type="button" class="arrow next" id="next" tabindex="-1" aria-label="Show more"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
       </section>
 
-      <section class="sheet" id="sheet" aria-label="Your prompt">
-        <div class="sheethead">
-          <label for="kind">This is for</label>
-          <select id="kind"></select>
-          <p id="score" aria-live="polite"></p>
+      <section class="pad" aria-label="Your words">
+        <div class="padin">
+          <div class="lines">
+            <label class="sr" for="say">Type what you want the AI to do, in your own words</label>
+            <textarea id="say" data-gramm="false" data-enable-grammarly="false" rows="4" maxlength="12000" spellcheck="false" autocomplete="off" aria-describedby="ghost"></textarea>
+            <div class="ghost" id="ghost">
+              <p class="hint" id="hint"></p>
+              <p class="eg" id="eg" hidden></p>
+              <button type="button" id="use">Show me an example</button>
+            </div>
+          </div>
+          <div class="padfoot">
+            <button type="button" id="speak" class="way" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><span>Speak</span></button>
+            <button type="button" id="paste" class="way"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5H6.5C5.7 5 5 5.7 5 6.5v13c0 .8.7 1.5 1.5 1.5h11c.8 0 1.5-.7 1.5-1.5v-13C19 5.7 18.3 5 17.5 5H15"/><rect x="9" y="3" width="6" height="4" rx="1.2"/><path d="M12 11v6M9.3 14.5L12 17.2l2.7-2.7"/></svg><span>Paste</span></button>
+            <button type="button" id="clear" class="plain" hidden>Clear</button>
+          </div>
         </div>
-        <div id="caps" class="caps" role="group" aria-label="Parts of your prompt"></div>
-        <div id="prompt" class="prompt"></div>
-        <div id="exampleBox" class="examplebox" hidden>
-          <label for="exampleText">Paste something you like. The AI will copy its style.</label>
-          <textarea id="exampleText" rows="3" maxlength="3000"></textarea>
+      </section>
+
+      <section class="sheet" id="sheet" aria-labelledby="ready" tabindex="-1">
+        <div id="empty" class="emptybox">
+          <h2>Your prompt shows up here</h2>
+          <ol>
+            <li>Say what you want on the yellow page.</li>
+            <li>It becomes a clear prompt. That's the message you give an AI.</li>
+            <li>Copy it and paste it into ChatGPT or any other AI.</li>
+          </ol>
         </div>
-        <div class="refine" id="refine" role="group" aria-label="Change the prompt"></div>
-        <div class="extras">
-          <button type="button" id="picture" class="quiet">Save before and after as a picture</button>
-          <button type="button" id="local" class="quiet" hidden>Rewrite my words with Chrome's built-in AI</button>
+        <div id="result" hidden>
+          <div class="sheettop"><h2 id="ready">Your prompt is ready</h2><button type="button" id="picture" class="shareit">Share it</button></div>
+          <div id="quickPhone"></div>
+          <p id="note" class="note" hidden></p>
+          <div id="prompt" class="prompt" tabindex="0" role="region" aria-label="Your prompt"></div>
         </div>
-        <div class="after">
-          <button type="button" id="copy" class="copy">Copy prompt</button>
-          <div class="open" role="group" aria-label="Open the prompt in">
-            <span>or open in</span>
+      </section>
+
+      <div class="bar" id="bar" role="region" aria-label="Copy your prompt" hidden>
+        <div class="peek" id="peek" hidden><span>Your prompt is ready</span><button type="button" id="see">See it</button></div>
+        <button type="button" id="copy" class="copy"><span class="i1"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6c0-1.1-.9-2-2-2H6c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h3"/></svg></span><span class="i2"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.8l5 5L19.5 7"/></svg></span><span id="copyText">Copy prompt</span></button>
+        <p id="first" class="first">Then paste it into ChatGPT or any other AI.</p>
+        <p id="again" class="first again" hidden>You changed it, so copy it again.</p>
+        <div class="then" id="then" hidden>
+          <p id="how" class="how"></p>
+          <div class="apps" role="group" aria-label="Open an AI">
             <button type="button" data-ai="chatgpt">ChatGPT</button>
             <button type="button" data-ai="claude">Claude</button>
             <button type="button" data-ai="gemini">Gemini</button>
             <button type="button" data-ai="grok">Grok</button>
-            <button type="button" data-ai="perplexity">Perplexity</button>
           </div>
         </div>
+      </div>
+
+      <section class="better" id="better" aria-label="Optional changes" hidden>
+        <div class="sharpen" id="sharpen">
+          <div class="qrow"><p class="q"><span class="opt" id="askOpt">Optional:</span> <span id="ask"></span></p><div class="asktools" id="asktools"><button type="button" class="plain" id="mine" aria-expanded="false">Type my own</button><button type="button" class="plain" id="skip">Skip</button></div></div>
+          <div class="sharprow">
+            <div id="answered" class="answered"></div>
+            <div id="chips" class="chips"></div>
+          </div>
+          <form id="own" class="own" hidden>
+            <label class="sr" for="ownText">Your own answer</label>
+            <input id="ownText" type="text" maxlength="160" autocomplete="off" placeholder="Type your answer">
+            <button type="submit">Add</button>
+          </form>
+        </div>
+        <div class="tweak" id="tweak">
+          <div id="quickDesk"><div id="quick">
+            <p class="q"><span class="opt">Optional:</span> Change the prompt</p>
+            <div class="refine" id="refine" role="group" aria-label="Change the prompt"></div>
+          </div></div>
+        </div>
+        <details id="more">
+          <summary>More choices</summary>
+          <div class="refine" id="refine2" role="group" aria-label="More changes"></div>
+          <div id="exampleBox" class="examplebox" hidden>
+            <label for="exampleText">Paste something you like. The AI will copy its style.</label>
+            <textarea id="exampleText" rows="3" maxlength="3000"></textarea>
+          </div>
+          <button type="button" id="local" class="plain" hidden>Rewrite my words with Chrome's built-in AI</button>
+          <h3>Why this prompt works</h3>
+          <dl id="whyList"></dl>
+        </details>
       </section>
     </div>
   </main>
@@ -106,8 +140,8 @@
 
 <section class="band" id="examples">
   <div class="wrap">
-    <h2>Same request, better answer</h2>
-    <p class="lead">Pick one and compare what the AI sends back. These replies are shortened examples.</p>
+    <h2>See the difference</h2>
+    <p class="lead">Same request, two very different answers. These replies are shortened examples.</p>
     <div class="tabs" role="tablist" aria-label="Examples" id="tabs"></div>
     <div id="show" role="tabpanel" tabindex="0" aria-live="polite"></div>
   </div>
@@ -116,7 +150,7 @@
 <section class="band parts" id="parts">
   <div class="wrap">
     <h2>What makes a prompt good</h2>
-    <p class="lead">There are seven parts. The first two do most of the work, so start there if you're new. The colours match the ones in your prompt.</p>
+    <p class="lead">There are seven parts. The first two do most of the work, so start there if you're new.</p>
     <dl id="lesson"></dl>
     <p class="name">In improv theatre, you never shut down an idea. You say "yes, and..." and build on it. That's what this does with your words, and it's where the name comes from.</p>
   </div>
@@ -127,9 +161,9 @@
     <h2>Good to know</h2>
     <details><summary>Is it really free?</summary><p>Yes. No account, no trial, no limit. It runs on your own device, so it costs nothing to keep online.</p></details>
     <details><summary>Can anyone see what I type?</summary><p>No. Your words stay in your browser and never get sent to us. Close the tab and they're gone. They only leave when you choose: if you open your prompt in an AI app, that app gets it, and if you use Speak, your browser may send the sound to its own speech service.</p></details>
-    <details><summary>Is there an AI writing these?</summary><p>No. It's a set of rules that work out what kind of request you have, find what's missing and write the prompt. That's why it's instant. On some computers Chrome has a small AI built in, and you'll see a button to use it for tidying your words.</p></details>
+    <details><summary>Is there an AI writing these?</summary><p>No chatbot is involved. A tiny reader, trained on about 1,900 example requests, works out what kind of thing you need. Then a set of written rules builds the prompt. It all happens on your device, so it's instant. On some computers Chrome has a small AI built in, and you'll find a button under More choices to tidy your words with it.</p></details>
     <details><summary>Which AI do the prompts work in?</summary><p>All of them. They're plain words with no tricks, so they work in ChatGPT, Claude, Gemini, Grok, Copilot and whatever comes next.</p></details>
-    <details><summary>Can I change it or build on it?</summary><p>Please do. The code is open under the MIT licence. Each kind of request is one short block in <a href="https://github.com/tahamaknoo/improviser/blob/main/kinds.js">kinds.js</a>, so adding your own takes a few minutes.</p></details>
+    <details><summary>Can I change it or build on it?</summary><p>Please do. The code is open under the MIT licence. Every kind of request is a short block of plain words in <a href="https://github.com/tahamaknoo/improviser/blob/main/kinds.js">kinds.js</a> and <a href="https://github.com/tahamaknoo/improviser/blob/main/variants.js">variants.js</a>, so the prompts are easy to improve.</p></details>
   </div>
 </section>
 
@@ -140,6 +174,19 @@
   </div>
 </footer>
 
-<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="share" aria-labelledby="shareHead">
+  <form method="dialog"><button class="x" aria-label="Close">&times;</button></form>
+  <h2 id="shareHead">Your before and after</h2>
+  <img id="shareImg" alt="Your messy words on a yellow pad, next to the clean prompt" width="1600" height="900">
+  <div class="sharerow">
+    <button type="button" id="shareNow" class="solid" hidden>Share picture</button>
+    <button type="button" id="shareX" class="solid">Post on X</button>
+    <button type="button" id="shareSave" class="line">Save picture</button>
+  </div>
+  <p id="shareHow">The picture shows your words, so check you're happy for people to see them.</p>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="undo" hidden>Undo</button></div>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
 </body>
 </html>

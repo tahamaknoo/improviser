@@ -12,11 +12,11 @@ Free. No sign-up, no API key, and nothing you type gets sent to a server.
 
 ## How it works
 
-1. **Type it like you'd say it.** "tell my landlord the heater is broken again its been 2 weeks im freezing" is enough.
-2. **Answer a question or two.** It spots what's missing and asks, with answers you can tap.
-3. **Copy the prompt**, or open it straight in your AI app.
+1. **Type it like you'd say it** on the yellow side. You can also speak or paste. "tell my landlord the heater is broken again its been 2 weeks im freezing" is enough.
+2. **Read the refined version** on the right. It's there as you type, with nothing to press. It works out what you need (an email, a logo, a study plan) and you can pick another type from the row on top.
+3. **Copy it** and paste it into your AI.
 
-You can then make it shorter, more detailed or simpler, ask for two versions, have the AI question you first, or paste something you like so it copies the style.
+Want it better? Say how it should sound, make it shorter or more detailed, ask for two versions, or have it copy a style you like. All of that is optional.
 
 ## Before and after
 
@@ -29,7 +29,7 @@ You get:
 ```text
 Write an email I can send without editing it.
 
-What it's about: Tell my landlord the heater is broken again. It's been 2 weeks. I'm freezing. What I want to happen: they fix a problem.
+What it's about: Tell my landlord the heater is broken again. It's been 2 weeks. I'm freezing. I want them to fix it.
 
 Who it's for: My landlord.
 
@@ -64,11 +64,15 @@ The first two do most of the work.
 
 ## What it knows how to ask for
 
-Emails and messages, social posts, video scripts, fixing code, building apps and sites, images, learning something, CVs and job hunting, spreadsheets, summaries, plans and trips, ideas, research, decisions, and general writing.
+Emails and messages, social posts, images, plans, learning something, writing, CVs and job hunting, ideas, decisions, summaries, comparisons, video scripts, fixing code, building apps and sites, spreadsheets, and anything else.
 
-## Add your own
+Inside those it knows the difference between a logo and a photo, a 5k plan and a trip, a eulogy and a product description.
 
-Every kind of request is one short block in [`kinds.js`](kinds.js): the words that point to it, the questions to ask, and what good looks like. Copy a block, change the words, and it shows up in the app. Pull requests are welcome.
+## Make it better
+
+- The prompts live in [`kinds.js`](kinds.js) and [`variants.js`](variants.js) as short blocks of plain words: the questions to ask, what to get back, what to avoid.
+- The row of types and their icons are in [`types.js`](types.js).
+- If it reads your request as the wrong type, open an issue with the words you typed. That's the most useful thing you can send.
 
 ## Run it yourself
 
@@ -88,11 +92,15 @@ Then open http://localhost:4600.
 
 | File | What it does |
 | --- | --- |
-| `engine.js` | Cleans up the words, works out the request and writes the prompt |
-| `kinds.js` | What it knows about each kind of request |
+| `reader.js`, `weights.js` | A tiny trained model (54 KB zipped) that works out what kind of request it is |
+| `engine.js` | Cleans up the words and writes the prompt |
+| `kinds.js`, `variants.js` | What a good prompt looks like for each kind of request |
+| `types.js` | The row of types on top |
 | `examples.js` | The before and after examples |
 | `card.js` | Draws the picture you can share |
 | `app.js` | The page itself |
+
+On 160 requests it had never seen, the reader picked the right type 82% of the time. The shipped version also learned from those 160. When it picks wrong, the right one is a tap away.
 
 In Chrome on some computers, there's also a button that uses Chrome's own built-in AI to tidy your words. It runs on your device too.
 
