@@ -251,6 +251,22 @@ export const KINDS = [
     more: ['Tell me the most common mistake people make with this.'],
     check: 'Make sure I could act on your answer right away without asking what you meant.',
   },
+  // Read from plain words in engine.js, because the trained reader has never seen AI video requests. Keep this one last.
+  {
+    id: 'video', name: 'AI video', paragraph: true, direct: true,
+    match: [[/\b(kling|higgsfield|veo|sora|seedance|hailuo|runway ?ml|text to video|image to video)\b/, 6], [/\b(ai|animated?|cinematic|anime) (video|clip|animation|movie|short film)\b/, 5], [/\b(video|clip|animation|animate)\b/, 2]],
+    lead: (t, f, a) => `${shot(a.style)} The scene: ${scene(t)}.`,
+    asks: [
+      { id: 'style', part: 'goal', ask: 'what should it look like?', chips: ['A real film', 'Anime', '3D animation', 'Filmed on a phone'], silent: true, fact: 'look' },
+      { id: 'camera', part: 'format', ask: 'what does the camera do?', chips: ['Slowly moves closer', 'Follows them', 'Circles around', 'Stays still'], say: (v) => `Camera: ${{ 'Slowly moves closer': 'one slow, steady move closer', 'Follows them': 'follows the action smoothly at the same distance', 'Circles around': 'one slow circle around the subject', 'Stays still': 'completely still, like it is on a tripod' }[v] || lower(v)}.` },
+      { id: 'light', part: 'tone', ask: "what's the mood?", chips: ['Golden sunset light', 'Dark and moody', 'Bright and clean', 'Neon at night'], say: (v) => `Mood and light: ${lower(v)}.` },
+      { id: 'pace', part: 'context', ask: 'how fast is it?', chips: ['Slow motion', 'Normal speed', 'Fast and intense'], fact: 'pace', say: (v) => `Speed: ${lower(v)}.` },
+    ],
+    parts: ['goal', 'context', 'tone', 'format', 'rules'],
+    format: ['One clear action from start to finish, with real weight in every movement.'],
+    rules: ['Faces, clothes, shapes and colours stay the same from the first second to the last.', 'No cuts, no text on screen and no watermark.'],
+    more: ['Small things move too, like cloth, hair, dust or water.', 'The background stays simple so the action is easy to follow.'],
+  },
 ];
 
 export const lower = (s) => { const t = String(s).trim().replace(/[.!]+$/, ''); return /^(I|I'm|I'll)\b|^[A-Z]{2,}|^[A-Z][a-z]+ [A-Z]/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1); };
@@ -265,3 +281,23 @@ export function subject(t) {
     .replace(/^(an?|the|some)?\s*((\w+\s+)?(image|picture|photo|pic|illustration|drawing|painting|logo|poster|wallpaper|portrait|icon|avatar|thumbnail)s?)\s+(of|for|with|showing|about)\s+/i, (m, a, b, c) => (c && !/^(nice|cool|good|great|simple|ai)\s/i.test(c) ? `${c.trim()} ` : ''));
   return s ? lower(s) : 'the subject';
 }
+
+// "kling prompt for a samurai in the rain" -> "a samurai in the rain". Video tools only need the scene.
+const MAKER = 'kling(?: ?(?:ai|\\d(?:\\.\\d)?))*|higgsfield|veo(?: ?\\d(?:\\.\\d)?)?|sora(?: ?\\d)?|seedance(?: ?\\d(?:\\.\\d)?)?|hailuo|runway(?: ?ml)?|pika|luma|grok imagine';
+export function scene(t) {
+  let s = t.replace(/[.!?]+$/, '').trim()
+    .replace(new RegExp(`\\s*\\b(?:in|with|using|on|via|for)\\s+(?:${MAKER})\\b(?=$|[.,!?])`, 'gi'), '')
+    .replace(/^(i |we )?(want|need|would like|am looking for|looking for)( you to)?\s+|^(please|can you|could you)\s+/i, '')
+    .replace(/^(make|create|generate|give|get|write|do|produce)\s+(me\s+)?/i, '');
+  // Peel off "video of", "kling 4.5 prompt" and friends, however they're stacked.
+  const front = [new RegExp(`^(?:an?|the|some)?\\s*(?:${MAKER})\\b[\\s,:]*`, 'i'),
+    /^prompts?\s*(?:for|of|about|:|,)?\s+/i,
+    /^(?:an?|the|some)?\s*(?:(?:short|quick|cool|nice|good|great|ai|realistic|cinematic|animated|anime|3d|\d+[- ]?(?:sec(?:ond)?s?|s))\s+)*(?:(?:video|image|animation)\s+)?(?:video|clip|animation|movie|film|prompt|shot|reel|ad|advert|commercial|promo)s?\s*(?:prompt\s*|video\s*)?(?:of|for|about|showing|where|with|:)\s+/i];
+  for (let i = 0, was = ''; i < 5 && was !== s; i++) { was = s; for (const re of front) s = s.replace(re, '').trim(); }
+  return s ? lower(s) : 'the subject';
+}
+export const shot = (style) => {
+  const look = { 'A real film': 'realistic film', Anime: 'anime', '3D animation': 'polished 3D animation', 'Filmed on a phone': 'phone' }[style];
+  if (look === 'phone') return 'One continuous shot that looks filmed on a phone, slightly handheld.';
+  return look ? `One continuous shot, ${look} style.` : style ? `One continuous shot, ${lower(style)} style.` : 'One continuous, cinematic shot.';
+};

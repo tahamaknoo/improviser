@@ -127,6 +127,7 @@ function draw(fresh = false) {
 }
 
 function drawBar() {
+  put('first', now.kind.id === 'video' ? 'Then paste it into Kling, Veo or any video AI.' : 'Then paste it into ChatGPT or any other AI.');
   const same = !!text && copied === text;
   $('bar').classList.toggle('done', same);
   $('then').hidden = !same;
@@ -136,7 +137,7 @@ function drawBar() {
   if (same) {
     const extra = { summary: 'the text', codefix: 'your code' }[now.kind.id] || (/I'll paste my /.test(text) ? 'your text' : /I'll paste the job ad/.test(text) ? 'the job ad' : /I'll paste a few example rows/.test(text) ? 'a few rows' : '');
     const mac = /Mac/.test(navigator.platform);
-    put('how', `${touch ? 'Now open your AI, hold your finger in its box and tap Paste.' : `Now open your AI and press ${mac ? 'Command' : 'Ctrl'} + V.`}${extra ? ` Add ${extra} under it.` : ''}`);
+    put('how', now.kind.id === 'video' ? 'Now paste it into Kling, Veo or whatever makes your video.' : `${touch ? 'Now open your AI, hold your finger in its box and tap Paste.' : `Now open your AI and press ${mac ? 'Command' : 'Ctrl'} + V.`}${extra ? ` Add ${extra} under it.` : ''}`);
   }
 }
 

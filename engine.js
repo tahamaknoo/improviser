@@ -21,7 +21,7 @@ const LABEL = { context: "What it's about", audience: "Who it's for", tone: 'How
 // ---- Cleaning up the words ----
 
 const SHORT = { u: 'you', ur: 'your', r: 'are', pls: 'please', plz: 'please', thx: 'thanks', ty: 'thank you', bc: 'because', cuz: 'because', coz: 'because', becuase: 'because', w: 'with', wanna: 'want to', gonna: 'going to', gotta: 'have to', gimme: 'give me', lemme: 'let me', dunno: "don't know", idk: "I don't know", im: "I'm", ive: "I've", id: "I'd", dont: "don't", doesnt: "doesn't", didnt: "didn't", cant: "can't", wont: "won't", isnt: "isn't", wasnt: "wasn't", arent: "aren't", havent: "haven't", hasnt: "hasn't", shouldnt: "shouldn't", couldnt: "couldn't", wouldnt: "wouldn't", thats: "that's", whats: "what's", hes: "he's", shes: "she's", theyre: "they're", youre: "you're", theres: "there's", lets: "let's", insta: 'Instagram', ig: 'Instagram', fb: 'Facebook', yt: 'YouTube', bday: 'birthday', biz: 'business', msg: 'message', ppl: 'people', tmrw: 'tomorrow', tmr: 'tomorrow', rn: 'right now', asap: 'as soon as possible', abt: 'about', pic: 'picture', pics: 'pictures', vid: 'video', vids: 'videos', alot: 'a lot', teh: 'the', thier: 'their', recieve: 'receive', definately: 'definitely', seperate: 'separate', tommorow: 'tomorrow', tomorow: 'tomorrow', wierd: 'weird', freind: 'friend', buisness: 'business', calender: 'calendar', restraunt: 'restaurant', gr8: 'great', b4: 'before', sth: 'something', smth: 'something', kinda: 'a bit', sorta: 'a bit' };
-const NAMES = { instagram: 'Instagram', tiktok: 'TikTok', linkedin: 'LinkedIn', facebook: 'Facebook', twitter: 'Twitter', youtube: 'YouTube', whatsapp: 'WhatsApp', chatgpt: 'ChatGPT', google: 'Google', python: 'Python', javascript: 'JavaScript', react: 'React', excel: 'Excel', html: 'HTML', css: 'CSS', cv: 'CV', ai: 'AI', usa: 'USA', uk: 'UK', monday: 'Monday', tuesday: 'Tuesday', wednesday: 'Wednesday', thursday: 'Thursday', friday: 'Friday', saturday: 'Saturday', sunday: 'Sunday', japan: 'Japan', tokyo: 'Tokyo', paris: 'Paris', london: 'London', italy: 'Italy', rome: 'Rome', spain: 'Spain', india: 'India', dubai: 'Dubai', bali: 'Bali', english: 'English', spanish: 'Spanish', french: 'French', christmas: 'Christmas', iphone: 'iPhone', ipad: 'iPad', macbook: 'MacBook', samsung: 'Samsung', android: 'Android', nasa: 'NASA', pdf: 'PDF', api: 'API', seo: 'SEO', i: 'I' };
+const NAMES = { instagram: 'Instagram', tiktok: 'TikTok', linkedin: 'LinkedIn', facebook: 'Facebook', twitter: 'Twitter', youtube: 'YouTube', whatsapp: 'WhatsApp', chatgpt: 'ChatGPT', google: 'Google', python: 'Python', javascript: 'JavaScript', react: 'React', excel: 'Excel', html: 'HTML', css: 'CSS', cv: 'CV', ai: 'AI', usa: 'USA', uk: 'UK', monday: 'Monday', tuesday: 'Tuesday', wednesday: 'Wednesday', thursday: 'Thursday', friday: 'Friday', saturday: 'Saturday', sunday: 'Sunday', japan: 'Japan', tokyo: 'Tokyo', paris: 'Paris', london: 'London', italy: 'Italy', rome: 'Rome', spain: 'Spain', india: 'India', dubai: 'Dubai', lagos: 'Lagos', nigeria: 'Nigeria', bali: 'Bali', english: 'English', spanish: 'Spanish', french: 'French', christmas: 'Christmas', iphone: 'iPhone', ipad: 'iPad', macbook: 'MacBook', samsung: 'Samsung', android: 'Android', nasa: 'NASA', pdf: 'PDF', api: 'API', seo: 'SEO', i: 'I' };
 const FILLER = [/\b(do )?(you|u) know what i mean\b[?.!]*/gi, /\bif that makes sense\b/gi, /\bor (something|whatever|smth)( like that)?\b(?! else)/gi, /\b(lol|lmao|haha+|hehe+|tbh|ngl|fr|omg|bruh?|bro|dude|umm+|uhh+|uh|um|hmm+)\b[,.!]*/gi, /\b(basically|literally|honestly|just like)\b,?/gi, /(^|[,.]\s*)(like|so|ok|okay|well|yeah),\s+/gi, /\bidk\b(?!,? (how|what|why|if|which|where|who|when))[,.]?/gi];
 const OPENERS = /^((hey|hi|hello|yo|ok|okay|so|please|chat ?gpt|claude|gemini|ai|there)\b[\s,!.:]*|(can|could|would|will) (you|u) (please |pls )?|(i (want|need|would like|'d like)|i'd like) (you|u) to |(help me (to )?(?=(write|make|create|build|plan|find|fix|come up))))/i;
 
@@ -108,6 +108,10 @@ export function facts(text) {
   if (m) f.sheet = /excel/.test(m[1]) ? 'Excel' : 'Google Sheets';
   if (/\b(eli5|like i'?m (5|five)|total beginner|never (done|used|tried)|new to|complete beginner|im a beginner|i'm a beginner)\b/.test(t)) f.learner = 'Total beginner';
   else if (/\b(exam|test tomorrow|finals|midterm)\b/.test(t)) f.learner = 'I have an exam';
+  m = /\b(slow[- ]?mo(?:tion)?|time[- ]?lapse|fast[- ]paced)\b/.exec(t);
+  if (m) f.pace = m[1];
+  m = /\b(anime|claymation|stop motion|3d|pixel art|cartoon|realistic|photorealistic)\b/.exec(t);
+  if (m) f.look = { anime: 'Anime', '3d': '3D animation', realistic: 'A real film', photorealistic: 'A real film' }[m[1]] || m[1];
   f.avoid = /\b(don'?t (?:use|make|include|mention|be|sound|add|break|change|touch)|avoid|without|not too|no more than)\b/.test(t);
   f.check = /\b(make sure|double.?check|check that)\b/.test(t);
   return f;
@@ -115,13 +119,18 @@ export function facts(text) {
 
 useWeights(WEIGHTS);
 /** Scores from the plain keyword rules in kinds.js. They nudge the trained reader. */
-export const ruleScores = (text) => { const t = text.toLowerCase(); return KINDS.map((k) => (k.need && !k.need.test(t) ? 0 : k.match.reduce((n, [re, w]) => n + (re.test(t) ? w : 0), 0))); };
+export const ruleScores = (text) => { const t = text.toLowerCase(); return KINDS.filter((k) => !k.direct).map((k) => (k.need && !k.need.test(t) ? 0 : k.match.reduce((n, [re, w]) => n + (re.test(t) ? w : 0), 0))); };
 
 // Moving or setting up servers is a job to plan. It isn't an idea list, and nothing is broken yet.
 const OPS = /^(?:(?:please|help me|i (?:need|want|have) to|we (?:need|want|have) to|how (?:do|can|should) (?:i|we)|how to)\s+)*(?:migrate|move|deploy|set ?up|upgrade|configure|install|scale|back ?up)\b.*\b(?:postgres\w*|mysql|mongo\w*|redis|database|kubernetes|k8s|docker|nginx|terraform|aws|gcp|azure|heroku|linux|server|cluster|load balancer|ssl|dns)\b/i;
 const BROKEN = /\b(error|broken|bug|crash\w*|fail(?:s|ed|ing)?|not working|(?:doesn|won|can)'?t)\b/i;
 
+// AI video: a named video tool, or a plain ask for a moving picture. Scripts, questions and comparisons stay where they were.
+const VIDEO = /\b(kling|higgsfield|veo ?\d?|seedance|hailuo|runway ?ml|grok imagine|text[- ]to[- ]video|image[- ]to[- ]video)\b|\b(sora|runway|pika|luma)\b.*\b(video|clip|prompt|animation)\b|\b(video|clip|prompt|animation)\b.*\b(sora|runway|pika|luma)\b|\b(ai|anime|animated|cinematic|3d)(?: \w+)? (video|clip|animation|movie|short film|fight scene)\b|^(?:please |can you |i (?:want|need) (?:to )?)?(?:make|create|generate)(?: me)? (?:an?|some)? ?(?:\w+ ){0,2}(?:video|clip|animation) (?:of|where|showing)\b|\banimate (?:this|my|the|an?|it)\b|\bbring (?:this|my|the) (?:\w+ )?(?:photo|picture|image|pic) to life\b/i;
+const NOT_VIDEO = /\b(scripts?|captions?|ideas?|titles?|hashtags?|names?|tutorial|explain|learn|teach|compare|comparison|vs|versus|worth|pricing|alternatives?|post|tweet|thread|blog|article|essay|e-?mail|course|website|app|css|html|svg|div|react|figma|powerpoint|slides?|voice ?over|thumbnail|plan)\b|^(?:what|which|how|why|is|are|should|who|when|does|do|best)\b/i;
+
 export function detect(text) {
+  if (VIDEO.test(text) && !NOT_VIDEO.test(text)) return KINDS.find((k) => k.id === 'video');
   if (OPS.test(text) && !BROKEN.test(text)) return KINDS.find((k) => k.id === 'general');
   const { hits, ranked } = read(text, ruleScores(text));
   // Nothing it recognises, or no idea: use the general kind instead of guessing.

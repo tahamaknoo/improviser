@@ -1,6 +1,6 @@
 // Jobs inside a kind that need their own prompt. A logo isn't a photo, and a eulogy isn't a blog post.
 // The first one whose words match wins, and anything it leaves out comes from the kind in kinds.js.
-import { lower, cap, subject } from './kinds.js';
+import { lower, cap, subject, scene, shot } from './kinds.js';
 
 const who = (ask, ...chips) => ({ id: 'who', part: 'audience', ask, chips });
 const tone = (...chips) => ({ id: 'tone', part: 'tone', ask: 'how should it sound?', chips });
@@ -23,6 +23,19 @@ const edit = (social) => ({
 });
 
 export const VARIANTS = {
+  video: [
+    {
+      match: /\banimate (this|my|the|an?|it)\b|\bimage[- ]to[- ]video\b|\bbring (this|my|the) (\w+ )?(photo|picture|image|pic) to life\b/i,
+      lead: (t) => { const s = scene(t).replace(/^(?:animate|bring)\s+(?:(?:this|my|the|an?)\s+)?(?:\w+\s+)?(?:photo|picture|image|pic|drawing)(?:\s+to life)?\s*(?:of|so|where|with|and|to)?\s*/i, '').replace(/^animate\s+/i, '').replace(/^image[- ]to[- ]video\s*(?:of|for|prompt(?: for)?)?\s*/i, '').trim(); return `Animate the image I attach as one continuous shot.${s && !/^(?:my|the|an?|this)(?: \w+){0,2} (?:photo|picture|image|pic|drawing|selfie)$/i.test(s) ? ` What happens: ${s}.` : ''}`; },
+      rules: ['Keep the face, clothes, colours and background exactly as they are in the image.', 'Nothing new appears. No cuts, no text and no watermark.'],
+    },
+    {
+      match: /\b(ad|advert|commercial|promo)\b|\bfor (?:my|our) (?:\w+ ){0,2}(?:shop|store|brand|business|restaurant|salon|company|product)\b/i,
+      lead: (t, f, a) => `${shot(a.style)} It's an ad for ${scene(t)}.`,
+      asks: [line('show', 'context', 'what do we see?', ['Someone using it', 'The product on its own', 'One close-up detail', 'Before and after'], 'What we see'), { id: 'camera', part: 'format', ask: 'what does the camera do?', chips: ['Slowly moves closer', 'Circles around', 'Stays still'], say: (v) => `Camera: ${lower(v)}.` }, line('light', 'tone', "what's the mood?", ['Bright and clean', 'Dark and premium', 'Warm and cosy'], 'Mood and light')],
+      rules: ["Keep the product's real shape, colour and logo the whole way through.", 'No made-up words on screen, no cuts and no watermark.'],
+    },
+  ],
   email: [
     {
       match: /\b(make|turn) (this|it|my \w+) (less|more|sound|polite|nicer|friendl|formal|professional|firm|short)|^(please )?(re-?write|re-?word|re-?phrase|soften|proof ?read|fix|check)\b|\btone (it |this )?down\b|\b(less|more) (angry|rude|harsh|aggressive)\b/i,

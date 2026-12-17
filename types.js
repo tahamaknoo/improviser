@@ -8,6 +8,8 @@ export const TYPES = [
     icon: '<path d="M8.5 5.5h23C33.5 5.5 35 7 35 9v15.5c0 2-1.5 3.5-3.5 3.5H20.5L13 34.5V28H8.5C6.5 28 5 26.5 5 24.5V9c0-2 1.5-3.5 3.5-3.5z"/><path class="s" d="M20 23.5s-6.7-3.6-6.7-7.9c0-2.1 1.5-3.5 3.4-3.5 1.5 0 2.7.8 3.3 2.2.6-1.4 1.8-2.2 3.3-2.2 1.9 0 3.4 1.4 3.4 3.5 0 4.3-6.7 7.9-6.7 7.9z"/>' },
   { id: 'image', name: 'Image', like: 'an image', example: 'make a picture of a cat riding a bike in paris',
     icon: '<path d="M7.5 7.5h25c1.5 0 2.5 1 2.5 2.5v20c0 1.5-1 2.5-2.5 2.5h-25C6 32.5 5 31.5 5 30V10c0-1.5 1-2.5 2.5-2.5z"/><circle class="s" cx="13.5" cy="15" r="3.2"/><path d="M5.5 29l9.2-8 6 5 6.3-8 7.8 8.5"/>' },
+  { id: 'video', name: 'AI video', like: 'an AI video', example: 'a samurai walking in the rain at night for kling',
+    icon: '<path d="M6 15h28v15.5c0 1.5-1 2.5-2.5 2.5h-23C7 33 6 32 6 30.5z"/><path class="s" d="M5.5 10.2L32 5.6l1 5.6L6 15z"/><path d="M13 9l3.2 4.3M21 7.6l3.2 4.4M17.5 20v8l7-4z"/>' },
   { id: 'plan', name: 'Plan', like: 'a plan', example: '5 day trip to japan for me and my wife under $2000',
     icon: '<path d="M6 11.5C6 10 7 9 8.5 9h23c1.5 0 2.5 1 2.5 2.5v19c0 1.5-1 2.5-2.5 2.5h-23C7 33 6 32 6 30.5z"/><path class="s" d="M6 16.5v-5C6 10 7 9 8.5 9h23c1.5 0 2.5 1 2.5 2.5v5z"/><path d="M13.5 5.5v6M26.5 5.5v6M14 24.5l4.2 4 8-7.8"/>' },
   { id: 'learn', name: 'Learn', like: 'something to learn', example: 'how does the stock market work im a total beginner',

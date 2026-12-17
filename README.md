@@ -64,7 +64,7 @@ The first two do most of the work.
 
 ## What it knows how to ask for
 
-Emails and messages, social posts, images, plans, learning something, writing, CVs and job hunting, ideas, decisions, summaries, comparisons, video scripts, fixing code, building apps and sites, spreadsheets, and anything else.
+Emails and messages, social posts, images, AI videos, plans, learning something, writing, CVs and job hunting, ideas, decisions, summaries, comparisons, video scripts, fixing code, building apps and sites, spreadsheets, and anything else.
 
 Inside those it knows the difference between a logo and a photo, a 5k plan and a trip, a eulogy and a product description.
 
